@@ -1,0 +1,9 @@
+# Store and check out every text file with LF on every platform, including Windows clones
+# with core.autocrlf=true. MANIFEST.sha256 and the source hashes in
+# experiments/environment.json are computed from these exact bytes.
+* text=auto eol=lf
+
+# Binary files are never converted.
+*.npy binary
+*.pdf binary
+*.png binary

@@ -1,0 +1,148 @@
+{
+  "schema_version": 1,
+  "kind": "studio-gp",
+  "tree": {
+    "op": "mul",
+    "children": [
+      {
+        "op": "x"
+      },
+      {
+        "op": "mul",
+        "children": [
+          {
+            "op": "sin",
+            "children": [
+              {
+                "op": "mul",
+                "children": [
+                  {
+                    "op": "mul",
+                    "children": [
+                      {
+                        "op": "mul",
+                        "children": [
+                          {
+                            "op": "x"
+                          },
+                          {
+                            "op": "y"
+                          }
+                        ]
+                      },
+                      {
+                        "op": "sin",
+                        "children": [
+                          {
+                            "op": "y"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "op": "mul",
+                    "children": [
+                      {
+                        "op": "mul",
+                        "children": [
+                          {
+                            "op": "x"
+                          },
+                          {
+                            "op": "y"
+                          }
+                        ]
+                      },
+                      {
+                        "op": "add",
+                        "children": [
+                          {
+                            "op": "y"
+                          },
+                          {
+                            "op": "y"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "op": "mul",
+            "children": [
+              {
+                "op": "abs",
+                "children": [
+                  {
+                    "op": "mul",
+                    "children": [
+                      {
+                        "op": "mul",
+                        "children": [
+                          {
+                            "op": "x"
+                          },
+                          {
+                            "op": "y"
+                          }
+                        ]
+                      },
+                      {
+                        "op": "x"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "op": "mul",
+                "children": [
+                  {
+                    "op": "mul",
+                    "children": [
+                      {
+                        "op": "mul",
+                        "children": [
+                          {
+                            "op": "x"
+                          },
+                          {
+                            "op": "y"
+                          }
+                        ]
+                      },
+                      {
+                        "op": "x"
+                      }
+                    ]
+                  },
+                  {
+                    "op": "mul",
+                    "children": [
+                      {
+                        "op": "y"
+                      },
+                      {
+                        "op": "y"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "scale": 0.5162539221057327,
+  "offset": 0.5,
+  "training_shape": [
+    48,
+    48
+  ]
+}

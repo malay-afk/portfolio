@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Evo Image Studio — reconstruction explorer</title>
+  <style>
+    :root {color-scheme: light; --ink:#19323d; --muted:#566b76; --blue:#1c6485; --line:#d3dfe4; --paper:#f5f7f8}
+    * {box-sizing:border-box} body {margin:0; background:var(--paper); color:var(--ink); font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+    a {color:var(--blue)} button,select,input {font:inherit} main {max-width:1200px; margin:auto; padding:38px 28px 55px}
+    .eyebrow {font-size:12px; letter-spacing:.17em; font-weight:700; text-transform:uppercase; color:var(--blue)}
+    header {max-width:830px; margin-bottom:28px} h1 {font-size:clamp(30px,5vw,49px); line-height:1.1; letter-spacing:-.045em; margin:12px 0 15px}
+    h2 {font-size:19px; margin:0 0 15px} p {margin:10px 0} .muted {color:var(--muted)}
+    .controls {display:grid; grid-template-columns:2fr 1fr; gap:20px; padding:22px; background:#fff; border:1px solid var(--line); border-radius:12px; margin-bottom:24px}
+    label {display:block; font-size:13px; font-weight:650} select {display:block; width:100%; padding:10px; margin-top:5px; border:1px solid #aebfc7; border-radius:6px; background:#fff; color:var(--ink)}
+    .workspace {display:grid; grid-template-columns:minmax(0,1.4fr) minmax(280px,1fr); align-items:start; gap:28px}
+    .panel {padding:22px; background:white; border:1px solid var(--line); border-radius:12px}
+    .imagebox {position:relative; width:100%; aspect-ratio:1; overflow:hidden; background:#ddd; border:1px solid var(--line)}
+    .imagebox img {position:absolute; width:100%; height:100%; object-fit:contain; image-rendering:auto}
+    #result-image {clip-path:inset(0 50% 0 0)} .divider {position:absolute; top:0; bottom:0; width:2px; left:50%; background:white; box-shadow:0 0 0 1px #0006; pointer-events:none}
+    .tag {position:absolute; top:10px; padding:4px 8px; color:white; background:#142e3bd9; font-size:11px; border-radius:3px; pointer-events:none}
+    .left {left:10px} .right {right:10px} input[type=range] {width:100%; accent-color:var(--blue); margin:14px 0 4px}
+    .slider-label {display:flex; justify-content:space-between; color:var(--muted); font-size:12px}
+    .metrics {display:grid; grid-template-columns:1fr 1fr; gap:0 20px; margin:0}
+    .metric {padding:15px 0; border-bottom:1px solid var(--line)} dt {font-size:12px; color:var(--muted)} dd {font-size:27px; font-weight:650; margin:3px 0 0; font-variant-numeric:tabular-nums; letter-spacing:-.025em}
+    .metric:last-child,.metric:nth-last-child(2) {border-bottom:0} .small {font-size:12px; color:var(--muted)}
+    .links {display:flex; gap:15px; flex-wrap:wrap; font-size:13px; padding-top:16px; border-top:1px solid var(--line)}
+    details {margin-top:24px} summary {cursor:pointer; font-weight:650} pre {font-size:11px; max-height:300px; overflow:auto; background:#eff3f5; padding:15px; border-radius:6px}
+    .figures {display:grid; grid-template-columns:1fr 1fr; gap:24px; margin-top:30px} .figures img {width:100%; display:block; border:1px solid var(--line); border-radius:8px; background:#fff}
+    figure {margin:0} figcaption {font-size:13px; color:var(--muted); padding-top:8px} footer {font-size:13px; color:var(--muted); margin-top:30px; padding-top:18px; border-top:1px solid var(--line)}
+    #status {color:#8b3f20; padding:16px; background:#fff1e9; border-radius:6px} #status[hidden] {display:none}
+    :focus-visible {outline:3px solid #eaaa52; outline-offset:3px}
+    @media (max-width:780px) {main{padding:24px 16px}.workspace,.figures{grid-template-columns:1fr}.controls{grid-template-columns:1fr;gap:12px}.panel{padding:16px}}
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="eyebrow">Malay Patel · Personal portfolio project</div>
+    <h1>Evo Image Studio</h1>
+    <p class="muted">Explore how small evolved expression trees reconstruct grayscale images. Browse every completed experiment, including the difficult cases. Everything on this page runs locally.</p>
+  </header>
+  <p id="status" hidden>Experiment results are not loaded. Run <code>python experiments/plot_results.py</code> from the project folder, then refresh this page.</p>
+  <div class="controls">
+    <label for="image">Test image<select id="image"></select></label>
+    <label for="seed">Random seed<select id="seed"></select></label>
+  </div>
+  <section class="workspace" aria-label="Selected reconstruction">
+    <div class="panel">
+      <h2 id="image-title">Target and reconstruction</h2>
+      <div class="imagebox">
+        <img id="target-image" alt="Target image">
+        <img id="result-image" alt="Reconstructed image">
+        <div class="divider" id="divider"></div>
+        <span class="tag left">Reconstruction</span><span class="tag right">Target</span>
+      </div>
+      <label for="reveal" class="small" style="margin-top:12px">Drag to reveal the reconstruction</label>
+      <input id="reveal" type="range" min="0" max="100" value="50" aria-label="Reconstruction reveal percentage">
+      <div class="slider-label"><span>Target only</span><span>Reconstruction only</span></div>
+    </div>
+    <div class="panel">
+      <h2 id="run-title">Measured reconstruction</h2>
+      <dl class="metrics" aria-live="polite">
+        <div class="metric"><dt>MSE · lower is better</dt><dd id="mse">—</dd></div>
+        <div class="metric"><dt>PSNR · higher is better</dt><dd id="psnr">—</dd></div>
+        <div class="metric"><dt>SSIM · higher is better</dt><dd id="ssim">—</dd></div>
+        <div class="metric"><dt>Optimization time</dt><dd id="time">—</dd></div>
+        <div class="metric"><dt>Program nodes / depth</dt><dd id="size">—</dd></div>
+        <div class="metric"><dt>Candidate evaluations</dt><dd id="evaluations">—</dd></div>
+      </dl>
+      <p class="small">Image intensities are normalized to [0, 1]. Metrics use floating-point program output; displayed PNGs are rounded to 8-bit. Time is measured on the experiment machine.</p>
+      <div class="links"><a id="program-link" href="#">Saved program</a><a id="config-link" href="#">Run configuration</a><a id="history-link" href="#">Convergence data</a></div>
+      <details><summary>Inspect the saved program</summary><pre id="program"></pre></details>
+    </div>
+  </section>
+  <section class="figures" aria-label="Results across random seeds">
+    <figure><a href="../experiments/figures/quality_overview.png"><img src="../experiments/figures/quality_overview.png" alt="Mean MSE by image; whiskers show one sample standard deviation"></a><figcaption>All seeds contribute to the error summary. Whiskers show sample spread, not confidence intervals.</figcaption></figure>
+    <figure><a href="../experiments/figures/convergence.png"><img src="../experiments/figures/convergence.png" alt="Full-resolution MSE during search, with mean and minimum–maximum seed spread"></a><figcaption>Convergence uses candidate evaluation counts. Shading shows the range across seeds.</figcaption></figure>
+  </section>
+  <footer>All target images are original synthetic fixtures. The still life is not a photograph. <a href="../examples/PROVENANCE.md">Image provenance</a> · <a href="../experiments/results.csv">Raw measurements</a> · <a href="../README.md">Project documentation</a><p>This viewer displays saved runs; it does not start a new evolutionary search.</p></footer>
+</main>
+<script src="manifest.js"></script>
+<script>
+  "use strict";
+  const data = window.EVO_RESULTS;
+  const el = id => document.getElementById(id);
+  if (!data || !data.runs.length) {
+    el("status").hidden = false;
+    document.querySelectorAll("select,input").forEach(control => control.disabled = true);
+  } else {
+    function options(select, choices) {
+      const old = select.value;
+      select.replaceChildren(...choices.map(([value, text]) => {
+        const option = document.createElement("option"); option.value = value; option.textContent = text; return option;
+      }));
+      if (choices.some(([value]) => String(value) === old)) select.value = old;
+    }
+    options(el("image"), data.images.map(name => [name, data.labels[name]]));
+    function render() {
+      const matching = data.runs.filter(row => row.image === el("image").value && row.method === "studio");
+      options(el("seed"), matching.map(row => [row.seed, String(row.seed)]));
+      const row = matching.find(row => row.seed === Number(el("seed").value));
+      if (!row) {el("status").hidden = false; return;}
+      el("status").hidden = true;
+      el("image-title").textContent = data.labels[row.image];
+      el("run-title").textContent = `${data.methods[row.method]} · seed ${row.seed}`;
+      el("target-image").src = row.path + "/target.png";
+      el("target-image").alt = data.labels[row.image] + " target";
+      el("result-image").src = row.path + "/reconstruction.png";
+      el("result-image").alt = data.labels[row.image] + " reconstruction by " + data.methods[row.method];
+      el("mse").textContent = row.mse.toFixed(5);
+      el("psnr").textContent = row.psnr === null ? "∞ (exact fit)" : row.psnr.toFixed(1) + " dB";
+      el("ssim").textContent = row.ssim.toFixed(3);
+      el("time").textContent = row.elapsed_seconds.toFixed(1) + " s";
+      el("size").textContent = row.nodes + " / " + row.depth;
+      el("evaluations").textContent = row.evaluations.toLocaleString();
+      el("program").textContent = JSON.stringify(row.program, null, 2);
+      for (const [id, file] of [["program-link", "program.json"], ["config-link", "config.json"], ["history-link", "history.csv"]]) el(id).href = row.path + "/" + file;
+    }
+    document.querySelectorAll("select").forEach(control => control.addEventListener("change", render));
+    el("reveal").addEventListener("input", () => {
+      el("result-image").style.clipPath = `inset(0 ${100 - el("reveal").value}% 0 0)`;
+      el("divider").style.left = el("reveal").value + "%";
+    });
+    render();
+  }
+</script>
+</body>
+</html>

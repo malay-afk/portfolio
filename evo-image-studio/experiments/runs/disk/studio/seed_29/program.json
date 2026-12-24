@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "kind": "studio-gp",
+  "tree": {
+    "op": "sin",
+    "children": [
+      {
+        "op": "sin",
+        "children": [
+          {
+            "op": "add",
+            "children": [
+              {
+                "op": "mul",
+                "children": [
+                  {
+                    "op": "add",
+                    "children": [
+                      {
+                        "op": "abs",
+                        "children": [
+                          {
+                            "op": "x"
+                          }
+                        ]
+                      },
+                      {
+                        "op": "step",
+                        "children": [
+                          {
+                            "op": "x"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "op": "abs",
+                    "children": [
+                      {
+                        "op": "sin",
+                        "children": [
+                          {
+                            "op": "x"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "op": "abs",
+                "children": [
+                  {
+                    "op": "y"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "scale": -1.1165899471953102,
+  "offset": 1.0178627685888624,
+  "training_shape": [
+    48,
+    48
+  ]
+}

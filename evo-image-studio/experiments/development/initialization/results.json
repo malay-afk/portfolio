@@ -1,0 +1,98 @@
+[
+  {
+    "image": "checker",
+    "seed": 101,
+    "spatial_init": false,
+    "mse": 0.12469520716408541,
+    "ssim": 0.013562834284721048,
+    "seconds": 1.2804736999969464
+  },
+  {
+    "image": "checker",
+    "seed": 101,
+    "spatial_init": true,
+    "mse": 0.12414074109142452,
+    "ssim": 0.012963673982132882,
+    "seconds": 1.807633500022348
+  },
+  {
+    "image": "checker",
+    "seed": 103,
+    "spatial_init": false,
+    "mse": 0.12263342059659685,
+    "ssim": 0.049620588391263,
+    "seconds": 2.0401502000167966
+  },
+  {
+    "image": "checker",
+    "seed": 103,
+    "spatial_init": true,
+    "mse": 0.1225701825961555,
+    "ssim": 0.04188306697535382,
+    "seconds": 2.692455499985954
+  },
+  {
+    "image": "rings",
+    "seed": 101,
+    "spatial_init": false,
+    "mse": 0.09050385638400554,
+    "ssim": 0.027449658591768338,
+    "seconds": 3.2738262000202667
+  },
+  {
+    "image": "rings",
+    "seed": 101,
+    "spatial_init": true,
+    "mse": 0.08519871784208331,
+    "ssim": 0.14089844911690852,
+    "seconds": 4.031874400010565
+  },
+  {
+    "image": "rings",
+    "seed": 103,
+    "spatial_init": false,
+    "mse": 0.08837941360673389,
+    "ssim": 0.042582128217540954,
+    "seconds": 3.0613670999882743
+  },
+  {
+    "image": "rings",
+    "seed": 103,
+    "spatial_init": true,
+    "mse": 0.07854274399716574,
+    "ssim": 0.23607085021492238,
+    "seconds": 2.7703864999930374
+  },
+  {
+    "image": "disk",
+    "seed": 101,
+    "spatial_init": false,
+    "mse": 0.01876679010389136,
+    "ssim": 0.34343656291727515,
+    "seconds": 2.1194559000141453
+  },
+  {
+    "image": "disk",
+    "seed": 101,
+    "spatial_init": true,
+    "mse": 0.017634259680520625,
+    "ssim": 0.3825303129031623,
+    "seconds": 2.557490200008033
+  },
+  {
+    "image": "disk",
+    "seed": 103,
+    "spatial_init": false,
+    "mse": 0.02452679371183936,
+    "ssim": 0.37308838980517733,
+    "seconds": 2.132254500000272
+  },
+  {
+    "image": "disk",
+    "seed": 103,
+    "spatial_init": true,
+    "mse": 0.01826949484331753,
+    "ssim": 0.4086918975211597,
+    "seconds": 1.9085617999953683
+  }
+]

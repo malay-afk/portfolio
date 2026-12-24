@@ -1,0 +1,90 @@
+{
+  "schema_version": 1,
+  "kind": "studio-gp",
+  "tree": {
+    "op": "abs",
+    "children": [
+      {
+        "op": "add",
+        "children": [
+          {
+            "op": "add",
+            "children": [
+              {
+                "op": "abs",
+                "children": [
+                  {
+                    "op": "y"
+                  }
+                ]
+              },
+              {
+                "op": "sub",
+                "children": [
+                  {
+                    "op": "y"
+                  },
+                  {
+                    "op": "const",
+                    "value": 1.1285622101589576
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "op": "min",
+            "children": [
+              {
+                "op": "min",
+                "children": [
+                  {
+                    "op": "const",
+                    "value": 0.3410083462966931
+                  },
+                  {
+                    "op": "y"
+                  }
+                ]
+              },
+              {
+                "op": "max",
+                "children": [
+                  {
+                    "op": "x"
+                  },
+                  {
+                    "op": "add",
+                    "children": [
+                      {
+                        "op": "y"
+                      },
+                      {
+                        "op": "sub",
+                        "children": [
+                          {
+                            "op": "y"
+                          },
+                          {
+                            "op": "const",
+                            "value": 1.3572011261972574
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "scale": 0.16777743142061394,
+  "offset": 0.41944734908262415,
+  "training_shape": [
+    48,
+    48
+  ]
+}

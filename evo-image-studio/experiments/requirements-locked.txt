@@ -1,0 +1,6 @@
+# Versions used to produce the published benchmark (Python 3.10.12, Linux).
+# Install after the base project when reproducing its floating-point trajectory.
+numpy==2.2.6
+Pillow==12.3.0
+# Optional plotting dependency used for the included figures.
+matplotlib==3.10.9

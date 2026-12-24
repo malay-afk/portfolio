@@ -1,0 +1,11 @@
+{
+  "mse": 0.1192410206037813,
+  "psnr": 9.235743154246004,
+  "ssim": 0.033398067827133296,
+  "elapsed_seconds": 4.675762104,
+  "nodes": 33,
+  "depth": 7,
+  "evaluations": 20608,
+  "best_generation": 106,
+  "stop_reason": "generation_budget"
+}

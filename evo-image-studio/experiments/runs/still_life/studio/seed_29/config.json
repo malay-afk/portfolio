@@ -1,0 +1,19 @@
+{
+  "method": "studio",
+  "image": "still_life",
+  "seed": 29,
+  "size": 48,
+  "population": 128,
+  "generations": 160,
+  "input_sha256": "f18e22202395d54865f6161f3253a13fb25caf3fad657763fddfa2107cb62ebc",
+  "target_sha256": "39c57c5b163285ab9dec462bc84473bf07f61413e3c98680b2155bbe385911e3",
+  "sampled_pixel_values_per_candidate": 2304,
+  "max_depth": 7,
+  "max_nodes": 63,
+  "elitism": 3,
+  "crossover_rate": 0.8,
+  "mutation_rate": 0.4,
+  "parsimony": 2e-06,
+  "patience": 0,
+  "spatial_init": true
+}

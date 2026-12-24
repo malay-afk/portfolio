@@ -1,0 +1,10 @@
+# Versions used for the committed notebook outputs (Python 3.13).
+# Newer scikit-learn / XGBoost releases change early stopping and the selected
+# model, so keep these pins when re-running.
+pandas==2.3.3
+numpy==2.2.6
+scikit-learn==1.6.1
+xgboost==3.0.5
+matplotlib==3.11.2
+seaborn==0.13.2
+notebook

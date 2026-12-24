@@ -1,0 +1,12 @@
+{
+  "size": 256,
+  "texture_seed": 2026,
+  "generator": "scripts/make_examples.py",
+  "images": {
+    "gradient.png": "c6eb314b59c3689ebd6eda727ef43e38c6be9b250505dcd95b3f67db2eccc4cf",
+    "disk.png": "bcff57b9f206020ffec6228152e509edbaa5cf233517bb727319bb2570b35dfc",
+    "checker.png": "f69d5a94a2aad4e9fa8600ea855527d87da248795678b9790ad8f96d1078476e",
+    "rings.png": "41848b280b6e4f5525208d3f467117671345344e0cf078169f550f8bbfa6a71b",
+    "still_life.png": "f18e22202395d54865f6161f3253a13fb25caf3fad657763fddfa2107cb62ebc"
+  }
+}

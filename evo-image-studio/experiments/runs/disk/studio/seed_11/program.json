@@ -1,0 +1,126 @@
+{
+  "schema_version": 1,
+  "kind": "studio-gp",
+  "tree": {
+    "op": "sin",
+    "children": [
+      {
+        "op": "add",
+        "children": [
+          {
+            "op": "max",
+            "children": [
+              {
+                "op": "mul",
+                "children": [
+                  {
+                    "op": "mul",
+                    "children": [
+                      {
+                        "op": "x"
+                      },
+                      {
+                        "op": "x"
+                      }
+                    ]
+                  },
+                  {
+                    "op": "mul",
+                    "children": [
+                      {
+                        "op": "x"
+                      },
+                      {
+                        "op": "max",
+                        "children": [
+                          {
+                            "op": "const",
+                            "value": -0.9077554493361532
+                          },
+                          {
+                            "op": "x"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "op": "max",
+                "children": [
+                  {
+                    "op": "mul",
+                    "children": [
+                      {
+                        "op": "y"
+                      },
+                      {
+                        "op": "y"
+                      }
+                    ]
+                  },
+                  {
+                    "op": "x"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "op": "sin",
+            "children": [
+              {
+                "op": "add",
+                "children": [
+                  {
+                    "op": "max",
+                    "children": [
+                      {
+                        "op": "mul",
+                        "children": [
+                          {
+                            "op": "y"
+                          },
+                          {
+                            "op": "y"
+                          }
+                        ]
+                      },
+                      {
+                        "op": "mul",
+                        "children": [
+                          {
+                            "op": "y"
+                          },
+                          {
+                            "op": "const",
+                            "value": -1.857917254655077
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "op": "abs",
+                    "children": [
+                      {
+                        "op": "x"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "scale": -1.100920080050555,
+  "offset": 1.2297259184010403,
+  "training_shape": [
+    48,
+    48
+  ]
+}

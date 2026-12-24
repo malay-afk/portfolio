@@ -1,0 +1,231 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{algorithmic}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{url}
+\graphicspath{{../experiments/figures/}}
+
+\begin{document}
+
+\title{Evo Image Studio: Genetic Programming for Grayscale Image Reconstruction\\
+{\footnotesize Personal Portfolio Project -- 2026}}
+
+\author{\IEEEauthorblockN{Malay Patel}
+\IEEEauthorblockA{\textit{Independent Project} \\
+\url{https://github.com/malay-afk}}
+}
+
+\maketitle
+
+\begin{abstract}
+Evo Image Studio reconstructs an image by evolving a small mathematical expression of pixel coordinates. In a fixed-budget benchmark of five synthetic images and three random seeds (15 runs of 20,608 candidate scores each), it reached a mean normalized mean squared error (MSE) of 0.0394 and fitted a smooth gradient almost exactly (MSE $4\times10^{-6}$, SSIM 0.999). Periodic structure was unreliable: checker SSIM ranged from 0.012 to 0.902 across seeds, and radial rings stayed poor in every run. A run took 4.3\,s on average. These are reconstruction results on the fitted grid, not evidence of generalization to unseen photographs. All seeds, including failures, are preserved.
+\end{abstract}
+
+\begin{IEEEkeywords}
+genetic programming, symbolic regression, image reconstruction, structural similarity
+\end{IEEEkeywords}
+
+\section{Introduction}
+
+An ordinary image stores intensities on a grid. Framed as symbolic regression with genetic programming~\cite{poli2008}, this project instead asks how much of an image a compact program can explain: an expression $f(x,y)$ that, evaluated over normalized coordinates, redraws the picture. The representation exposes what evolution has learned and makes failure modes visible. It is an educational reconstruction tool, not a competitive image codec.
+
+The project was built to make a symbolic image model understandable and reproducible. It delivers:
+\begin{itemize}
+    \item a small Python package whose runtime depends only on NumPy and Pillow;
+    \item a command-line interface that fits images, saves progress and reloads full-precision JSON programs;
+    \item an offline visual explorer presenting every benchmark run;
+    \item tests covering numerical boundaries, deterministic seeds, metrics and program round trips;
+    \item saved arrays, per-generation histories, configurations and source fingerprints behind every reported number.
+\end{itemize}
+
+\section{Design Choices}
+
+The search uses one documented full-grid objective, a fixed saved output mapping and direct subtree replacement that includes the root. Full $48\times48$ evaluation is inexpensive, so coarse-to-fine scoring was omitted to avoid changing objectives and scale bookkeeping. The primitive set is kept small (eight operators) so that evolved programs stay readable.
+
+\section{Methodology}
+
+\subsection{Representation}
+
+Each individual is an immutable expression tree $f(x,y)$ with coordinates spanning $[-1,1]$. Terminals are $x$, $y$ and real constants. The eight operators are addition, subtraction, multiplication, minimum, maximum, sine, absolute value and step, where step returns 1 for a positive input and 0 otherwise. Addition, subtraction and multiplication clip intermediate values to $\pm10^{6}$; all other operators preserve bounded, finite values.
+
+\subsection{Output Calibration}
+
+A candidate produces a feature image $z=f(x,y)$. Two scalar coefficients are fitted by least squares:
+\begin{equation}
+a=\frac{\mathrm{cov}(z,t)}{\mathrm{var}(z)}, \qquad b=\bar{t}-a\,\bar{z},
+\end{equation}
+where $t$ is the target. A feature variance below $10^{-12}$ yields $a=0$ and $b=\bar{t}$. The rendered image is
+\begin{equation}
+\hat{I}=\mathrm{clip}(a z+b,\,0,\,1).
+\end{equation}
+Calibration is optimal before clipping, not necessarily after. The coefficients calibrate brightness and contrast only; GP still evolves program structure and its internal constants. No pixel array or image lookup is stored in a program.
+
+\subsection{Fitness and Evolution}
+
+Selection minimizes
+\begin{equation}
+\mathcal{L}=\mathrm{MSE}_{\text{full grid}}+2\times10^{-6}\cdot\text{nodes}.
+\end{equation}
+Tournament selection uses three candidates. Three elites survive, crossover is attempted with probability 0.8 and mutation with probability 0.4. Subtree replacement includes roots and permits functions to replace terminals. Mutation mixes new subtrees, constant perturbation, operator changes and shrinking. A separate archive retains the lowest observed full-grid MSE. Table~\ref{tab:settings} summarizes the configuration.
+
+\begin{table}[htbp]
+\caption{Studio Configuration}
+\label{tab:settings}
+\centering
+\footnotesize
+\begin{tabular}{|p{0.30\columnwidth}|p{0.58\columnwidth}|}
+\hline
+\textbf{Setting} & \textbf{Implementation} \\
+\hline
+Tree limits & 63 nodes; depth 7 including terminals \\
+Initialization & Coordinates, zero, quadratic and random sinusoidal seeds; remaining trees ramped grow/full \\
+Constants & Random trees start in $[-4,4]$; perturbations clipped to $[-16,16]$ \\
+Archive & Lowest full-grid MSE seen; parsimony used for selection \\
+Early stopping & CLI default 50 generations without improvement; disabled in benchmark \\
+Program storage & Validated JSON tree, scale, offset and training dimensions \\
+\hline
+\end{tabular}
+\end{table}
+
+The sinusoidal seeds are 12 random sine expressions built on $x$, $y$ or $x^2+y^2$, with frequencies in $[1,16]$ and phases in $[-\pi,\pi]$. They are generic spatial priors that never read target pixels, and this bias is explicitly part of the method.
+
+\section{Experimental Setup}
+
+\subsection{Targets and Preprocessing}
+
+Five original $256\times256$ synthetic fixtures cover an asymmetric gradient, an offset disk, a checker pattern, radial rings and a shaded still life with occlusion, shadows and texture. The still life is deliberately challenging and is not a photograph. The generator and SHA-256 image hashes are included. Preprocessing applies EXIF orientation, composites alpha on white, converts to grayscale, resizes to $48\times48$ with Lanczos and divides 8-bit intensities by 255. Table~\ref{tab:controls} lists the experimental controls.
+
+\begin{table}[htbp]
+\caption{Experimental Controls}
+\label{tab:controls}
+\centering
+\footnotesize
+\begin{tabular}{|p{0.30\columnwidth}|p{0.58\columnwidth}|}
+\hline
+\textbf{Control} & \textbf{Value} \\
+\hline
+Runs & 5 images $\times$ seeds 11, 29, 47 = 15 \\
+Population & 128 initial individuals, then 160 offspring populations \\
+Candidate budget & 20,608 scoring requests per run \\
+Pixel budget & 2,304 values per score; 47,480,832 per run \\
+Execution & Serial, deterministic shuffled order; no early stopping \\
+Environment & Python 3.10.12; NumPy 2.2.6; Pillow 12.3.0; Linux \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{Metrics}
+
+MSE is computed on continuous normalized outputs. PSNR is $-10\log_{10}(\mathrm{MSE})$ with peak intensity 1. SSIM~\cite{wang2004} uses uniform $7\times7$ windows, valid interior locations, sample covariance $N/(N-1)$, $K_1=0.01$, $K_2=0.03$ and data range 1; this uniform-window convention~\cite{skimage} differs from the Gaussian weighting often used with the original publication. Metrics precede PNG rounding. Runtime is wall time for optimization and monitoring only; background machine activity was not controlled, so timings are descriptive.
+
+\section{Results}
+
+\subsection{Reconstruction Quality}
+
+Table~\ref{tab:quality} reports mean $\pm$ sample standard deviation over three seeds, together with optimization time and final tree size. Averaged equally over all 15 runs, MSE is 0.0394. This aggregate is specific to this small fixture suite and budget; it is not a general accuracy guarantee.
+
+\begin{table*}[htbp]
+\caption{Results (Mean $\pm$ Sample SD Over Seeds 11, 29, 47)}
+\label{tab:quality}
+\centering
+\begin{tabular}{|l|c|c|c|c|c|}
+\hline
+\textbf{Image} & \textbf{MSE} & \textbf{PSNR (dB)} & \textbf{SSIM} & \textbf{Seconds} & \textbf{Nodes} \\
+\hline
+Gradient & 0.000004 $\pm$ 0.000003 & 55.71 $\pm$ 3.94 & 0.999 $\pm$ 0.000 & 4.33 $\pm$ 0.27 & 37.0 $\pm$ 5.3 \\
+Disk & 0.021708 $\pm$ 0.004530 & 16.70 $\pm$ 0.94 & 0.392 $\pm$ 0.092 & 4.07 $\pm$ 0.69 & 20.7 $\pm$ 7.0 \\
+Checker & 0.087181 $\pm$ 0.059924 & 11.91 $\pm$ 4.79 & 0.316 $\pm$ 0.508 & 4.53 $\pm$ 0.57 & 28.3 $\pm$ 8.1 \\
+Rings & 0.080063 $\pm$ 0.001214 & 10.97 $\pm$ 0.07 & 0.203 $\pm$ 0.031 & 5.16 $\pm$ 0.64 & 27.7 $\pm$ 1.5 \\
+Still life & 0.007812 $\pm$ 0.000543 & 21.08 $\pm$ 0.30 & 0.544 $\pm$ 0.022 & 3.43 $\pm$ 0.27 & 18.3 $\pm$ 2.1 \\
+\hline
+\end{tabular}
+\end{table*}
+
+The gradient is nearly reproduced. The disk has moderate error but retains blurred and irregular boundaries (SSIM 0.33 to 0.50 across seeds). On the still life, the programs fit broad tonal regions while losing recognizable object geometry, so the low MSE should not be read as a successful recovery of all objects (Fig.~\ref{fig:examples}).
+
+\begin{figure*}[htbp]
+\centering
+\includegraphics[width=0.58\textwidth]{report_examples.png}
+\caption{Targets and reconstructions at fixed seed 11, chosen consistently rather than selected per image. The disk remains soft and the still-life objects are not recovered faithfully.}
+\label{fig:examples}
+\end{figure*}
+
+\subsection{Reliability on Periodic Images}
+
+Periodic images reveal the largest reliability limitation. Checker SSIM spans 0.012 to 0.902: one successful seed (47) strongly improves the mean, while seeds 11 and 29 largely miss the alternating structure (Fig.~\ref{fig:checker}). Rings are poorly reconstructed in all three runs (SSIM 0.17 to 0.23).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{checker_variability.png}
+\caption{All three checker runs. Seed 47 recovers periodic structure; seeds 11 and 29 remain weak.}
+\label{fig:checker}
+\end{figure}
+
+\subsection{Convergence and Computational Cost}
+
+Fig.~\ref{fig:convergence} shows the archived full-grid MSE against candidate evaluations, and Table~\ref{tab:conv} gives its mean at fixed fractions of the budget. Disk, rings and still-life error fall mostly early and then slowly. Gradient error keeps shrinking from about $4\times10^{-5}$ at a quarter of the budget to $4\times10^{-6}$ at the end. The checker mean improves late because of the one seed that finds periodic structure. A run took 3.4 to 5.2 seconds on average per image; final programs had 14 to 41 nodes against the 63-node bound, and every final tree reached the depth limit of 7. The model also stores two scalar output coefficients, which are not tree nodes.
+
+\begin{figure*}[htbp]
+\centering
+\includegraphics[width=0.66\textwidth]{convergence.png}
+\caption{Mean archived full-grid MSE against candidate evaluations; shaded bands show the minimum and maximum of three seeds. The vertical scale is logarithmic and shared across panels. Early stopping was disabled.}
+\label{fig:convergence}
+\end{figure*}
+
+\begin{table}[htbp]
+\caption{Mean Archived MSE at Fractions of the Budget}
+\label{tab:conv}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{|l|c|c|c|c|}
+\hline
+\textbf{Image} & \textbf{10\%} & \textbf{25\%} & \textbf{50\%} & \textbf{100\%} \\
+\hline
+Gradient & 0.00012 & 0.00004 & 0.00002 & 0.00000 \\
+Disk & 0.03294 & 0.02486 & 0.02295 & 0.02171 \\
+Checker & 0.12568 & 0.10698 & 0.10647 & 0.08718 \\
+Rings & 0.08583 & 0.08425 & 0.08208 & 0.08006 \\
+Still life & 0.00954 & 0.00863 & 0.00809 & 0.00781 \\
+\hline
+\end{tabular}
+\end{table}
+
+\section{Discussion}
+
+\subsection{Initialization Study}
+
+A development trial compared plain ramped random initialization with one that adds quadratic and sinusoidal seed expressions, on disk, checker and rings, using separate seeds 101 and 103, population 96 and 100 offspring generations (12 runs). With the seeds, MSE fell on both seeds of disk (0.0188 to 0.0176 and 0.0245 to 0.0183) and rings (0.0905 to 0.0852 and 0.0884 to 0.0785), and barely changed on checker (0.1247 to 0.1241 and 0.1226 to 0.1226). The seeded initialization was kept. This is an exploratory engineering choice on two seeds, not a blinded confirmatory study.
+
+\subsection{Limitations}
+
+A single global tree struggles to model many unrelated local objects. MSE can favor average intensity when phase or edges are wrong, and the still-life result shows that low pixel error may coexist with loss of meaningful shape. Sine operators and suitable starting expressions help some periodic searches but do not make them reliable.
+
+Only three seeds and five synthetic images were measured. There is no natural-photograph benchmark, held-out pixel test, statistical significance claim or perceptual user study, and hyperparameters were chosen on related synthetic material. Rendering a saved expression at a larger resolution resamples that expression; it does not recover high-resolution detail. Square resizing can distort non-square inputs, and RGB is not supported.
+
+The 20,608-score budget counts every scoring request, including elites and unchanged offspring that are scored again in later generations, so it measures compute rather than the number of distinct programs explored. The seeded initialization was chosen in the development trial above on three of the five benchmark images (disk, checker and rings), with separate seeds, so the benchmark is not fully held out for that design choice.
+
+\section{Conclusion}
+
+Evo Image Studio keeps genetic programming as the central reconstruction mechanism and makes its behavior easy to inspect: deterministic seeds, bounded trees, and exact program reloads with only two runtime dependencies. The evidence supports a compact demonstration of symbolic reconstruction; texture reliability, object detail and optimization cost remain visible limitations.
+
+\section{Reproducibility}
+
+Every run saves its configuration, program, metrics, per-generation history, exact target and reconstruction arrays and PNG previews. Raw rows are in \path{experiments/results.csv} and aggregates in \path{summary.csv}; core source fingerprints and software versions are in \path{environment.json}. The command \texttt{python -m} \path{experiments.verify} re-renders all 15 saved programs and recomputes every reported metric.
+
+\section{Attribution}
+
+All included targets were generated by the supplied script.
+
+\begin{thebibliography}{00}
+\bibitem{poli2008} R. Poli, W. B. Langdon, and N. F. McPhee, \textit{A Field Guide to Genetic Programming}. 2008. [Online]. Available: \url{https://www.gp-field-guide.org.uk/}
+\bibitem{wang2004} Z. Wang, A. C. Bovik, H. R. Sheikh, and E. P. Simoncelli, ``Image quality assessment: From error visibility to structural similarity,'' \textit{IEEE Trans. Image Process.}, vol. 13, no. 4, pp. 600--612, 2004.
+\bibitem{skimage} scikit-image developers, ``skimage.metrics,'' scikit-image documentation. [Online]. Available: \url{https://scikit-image.org/docs/stable/api/skimage.metrics.html}
+\end{thebibliography}
+
+\end{document}

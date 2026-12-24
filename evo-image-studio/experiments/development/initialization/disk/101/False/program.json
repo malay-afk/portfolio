@@ -1,0 +1,118 @@
+{
+  "schema_version": 1,
+  "kind": "studio-gp",
+  "tree": {
+    "op": "max",
+    "children": [
+      {
+        "op": "max",
+        "children": [
+          {
+            "op": "max",
+            "children": [
+              {
+                "op": "sin",
+                "children": [
+                  {
+                    "op": "add",
+                    "children": [
+                      {
+                        "op": "add",
+                        "children": [
+                          {
+                            "op": "x"
+                          },
+                          {
+                            "op": "x"
+                          }
+                        ]
+                      },
+                      {
+                        "op": "abs",
+                        "children": [
+                          {
+                            "op": "y"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "op": "abs",
+                "children": [
+                  {
+                    "op": "y"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "op": "abs",
+            "children": [
+              {
+                "op": "x"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "op": "sin",
+        "children": [
+          {
+            "op": "add",
+            "children": [
+              {
+                "op": "abs",
+                "children": [
+                  {
+                    "op": "y"
+                  }
+                ]
+              },
+              {
+                "op": "add",
+                "children": [
+                  {
+                    "op": "sin",
+                    "children": [
+                      {
+                        "op": "mul",
+                        "children": [
+                          {
+                            "op": "y"
+                          },
+                          {
+                            "op": "const",
+                            "value": -0.5444970944670138
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "op": "abs",
+                    "children": [
+                      {
+                        "op": "y"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "scale": -1.1328708217580516,
+  "offset": 1.2366014671108336,
+  "training_shape": [
+    48,
+    48
+  ]
+}

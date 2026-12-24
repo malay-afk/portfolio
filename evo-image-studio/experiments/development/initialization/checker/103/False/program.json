@@ -1,0 +1,82 @@
+{
+  "schema_version": 1,
+  "kind": "studio-gp",
+  "tree": {
+    "op": "max",
+    "children": [
+      {
+        "op": "max",
+        "children": [
+          {
+            "op": "step",
+            "children": [
+              {
+                "op": "abs",
+                "children": [
+                  {
+                    "op": "sub",
+                    "children": [
+                      {
+                        "op": "y"
+                      },
+                      {
+                        "op": "x"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "op": "abs",
+            "children": [
+              {
+                "op": "mul",
+                "children": [
+                  {
+                    "op": "x"
+                  },
+                  {
+                    "op": "mul",
+                    "children": [
+                      {
+                        "op": "sub",
+                        "children": [
+                          {
+                            "op": "y"
+                          },
+                          {
+                            "op": "x"
+                          }
+                        ]
+                      },
+                      {
+                        "op": "y"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "op": "abs",
+        "children": [
+          {
+            "op": "const",
+            "value": -0.26980213259831076
+          }
+        ]
+      }
+    ]
+  },
+  "scale": -0.4770950193322834,
+  "offset": 0.977317359551763,
+  "training_shape": [
+    48,
+    48
+  ]
+}

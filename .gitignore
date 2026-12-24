@@ -1,0 +1,86 @@
+# ---------------------------------------------------------------
+# Data files
+#
+# NOTE: application_train.csv (166 MB) and bureau.csv (170 MB) exceed
+# GitHub's 100 MB per-file limit and CANNOT be pushed. They are ignored
+# here. Users obtain the data from Kaggle — see
+# credit-risk-analysis/data/README.md for instructions.
+# ---------------------------------------------------------------
+*.csv
+*.tsv
+*.xlsx
+*.xls
+*.parquet
+*.hdf5
+*.h5
+
+# Keep the data documentation (must come after the patterns above,
+# and the data/ directory itself must NOT be ignored, or git will
+# refuse to descend into it and these negations will never apply)
+!**/data/README.md
+!**/data/**/README.md
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+build/
+dist/
+*.egg-info/
+.eggs/
+
+# Virtual environments
+env/
+venv/
+ENV/
+.venv/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Models
+*.pkl
+*.pickle
+*.joblib
+*.pth
+*.onnx
+
+# Generated outputs
+outputs/
+results/
+logs/
+*.log
+
+# Secrets
+.env
+.env.local
+credentials.json
+config.ini
+
+# IDEs and OS
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# Office temp files
+~$*
+*.bak
+temp/
+tmp/
+
+# Superseded notebook versions kept locally only
+**/notebooks/archive/
+
+# Evo Image Studio keeps its benchmark measurements in version control
+!evo-image-studio/experiments/**/*.csv
+
+# Projects and archives kept locally, not published
+/image-reconstruction-gp/
+/arc-program-synthesis/
+/pep-prediction/archive/
+/auto-insurance-prediction/
+/credit-risk-analysis/archive_synthetic/

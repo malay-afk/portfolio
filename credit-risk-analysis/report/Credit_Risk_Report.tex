@@ -1,0 +1,271 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{url}
+\graphicspath{{figures/}}
+
+\begin{document}
+
+\title{Leakage-Safe Credit Risk Scoring with\\Cost-Based Decision Thresholds\\
+{\footnotesize Personal Portfolio Project}}
+
+\author{\IEEEauthorblockN{Malay Patel}
+\IEEEauthorblockA{\textit{Independent Project} \\
+\url{https://github.com/malay-afk}}
+}
+
+\maketitle
+
+\begin{abstract}
+This project builds a leakage-safe pipeline that ranks credit applicants by payment-difficulty risk and turns the ranking into a review policy using explicit error costs instead of a default 0.5 cut-off. It is run on the real Home Credit Default Risk application table (307{,}511 applications, 8.07\% positive) joined with applicant-level aggregates of the bureau table. A prior-only baseline, logistic regression, and unweighted and class-weighted XGBoost are compared under a stratified 60/20/20 train/validation/test protocol in which every preprocessing step is fitted on training rows only. Models are selected on validation average precision, the operating threshold minimizes a 5:1 false-negative-to-false-positive scenario cost on validation data, and the test set is evaluated once. The selected unweighted model reaches test ROC-AUC 0.774 and average precision 0.262 against a prevalence of 0.081, and its top risk quartile has an observed target rate of 19.8\% against 1.4\% for the bottom quartile. At the 5:1 policy the model detects 44.4\% of payment-difficulty cases while approving 85.5\% of applicants; moving the cost ratio from 5:1 to 15:1 raises detection to 80.0\% and cuts approvals to 56.4\%. Subgroup outcomes are screened, and the selected model's narrow margin over the class-weighted alternative is reported rather than hidden.
+\end{abstract}
+
+\begin{IEEEkeywords}
+credit risk, class imbalance, gradient boosting, cost-sensitive learning, data leakage, subgroup auditing
+\end{IEEEkeywords}
+
+\section{Introduction}
+
+Lending decisions are consequential and contestable. A model that scores well on aggregate accuracy can still be useless if it never identifies the applicants it was built to find. The aim here is therefore not to maximize a single metric but to produce a ranking of applicants by payment-difficulty risk, together with a defensible rule for acting on it.
+
+Two properties drive the design. First, the positive class is rare --- about one applicant in twelve --- so a model that approves everyone scores close to 92\% accuracy while identifying nobody. Second, the two error types are not symmetric: a missed payment-difficulty case costs a loss on the loan, while a false flag costs a review or a lost margin. A threshold chosen without reference to that asymmetry is arbitrary.
+
+The contribution is an end-to-end notebook that handles both: leakage-safe partitioning, a training-only feature policy, model selection on ranking metrics, cost-based threshold selection on validation data, a single test-set evaluation, a cost-ratio sensitivity analysis, and explicit integrity assertions.
+
+\subsection{Data}
+
+The analysis uses the Home Credit Default Risk competition data~\cite{homecredit}. The application table has one row per loan application. The bureau table has one row per prior credit reported by credit bureaus, so it is aggregated to one row per applicant (15 features such as credit counts, overdue history and debt-to-credit ratios) before a left join; the join is asserted not to change the application row count. Applicants without bureau records are not treated as zero: their aggregates stay missing and an indicator is kept. The same rule applies inside the bureau table: debt and credit totals are summed with a minimum of one recorded value, so the 8{,}372 bureau applicants with no recorded debt amounts keep a missing total rather than 0, and the debt-to-credit ratio is computed only over loans with both the debt and the credit amount recorded, so numerator and denominator come from the same loans.
+
+\begin{table}[htbp]
+\caption{Data Used in the Committed Run}
+\label{tab:data}
+\centering
+\begin{tabular}{lr}
+\toprule
+\textbf{Property} & \textbf{Value} \\
+\midrule
+Applications & 307{,}511 \\
+Original application columns & 122 \\
+Positive target rows & 24{,}825 \\
+Observed target rate & 8.07\% \\
+Columns with missing values & 67 (41 over 50\%) \\
+Bureau rows / applicants covered & 1{,}716{,}428 / 305{,}811 \\
+Applications with bureau history & 85.7\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Applications with no bureau history have a higher observed target rate (10.1\%, $n=44{,}020$) than those with one (7.7\%, $n=263{,}491$).
+
+\section{Background}
+
+\textbf{Data leakage.} Fitting imputers, scalers or encoders on the full dataset before partitioning lets evaluation rows influence training, producing optimistic metrics that do not survive deployment. The remedy is to fit every transform on the training partition alone and apply it unchanged to validation and test data~\cite{sklearn}.
+
+\textbf{Metrics under imbalance.} Accuracy is dominated by the majority class. ROC-AUC measures threshold-free ranking quality, average precision (AP) concentrates on the rare positive class, and the Brier score measures whether outputs behave like calibrated probabilities --- a separate question from ranking.
+
+\textbf{Threshold selection.} A 0.5 cut-off is optimal only when both error types cost the same. Cost-sensitive selection instead searches the operating curve for the threshold that minimizes expected cost under stated assumptions.
+
+\textbf{Subgroup outcomes.} Excluding sensitive attributes from the inputs does not guarantee equal outcomes, because correlated features and unequal data quality can reproduce differences. Outcomes should still be compared by group.
+
+\section{Methodology}
+
+\subsection{Data Quality and Feature Engineering}
+
+The pipeline asserts one row per applicant identifier and a complete binary target, then profiles missingness. In \texttt{DAYS\_EMPLOYED}, the value 365{,}243 days is a known anomaly code rather than a duration; it is replaced with a missing value and recorded in an anomaly indicator. It affects 55{,}374 rows (18.0\%), and 99.96\% of them are pensioners. Engineered features are age and employment years; credit-to-income, annuity-to-income, credit-to-goods and credit-to-annuity ratios; income per family member; and the mean, standard deviation and count of the available external scores.
+
+\subsection{Leakage-Safe Partitioning}
+
+Rows are split 60/20/20 into training (184{,}506), validation (61{,}502) and test (61{,}503) sets, stratified on the target (8.073\% positive in each). Imputers, rare-category grouping, scalers and encoders are fitted on training rows only. Validation data is used for early stopping, model selection and threshold choice; the test set is used once. Gender, age, family status, the applicant identifier and the raw birth day count are excluded from model inputs, and the raw employment day count is dropped as an exact duplicate of employment years; age, gender and income type are kept for the subgroup audit. This leaves 141 raw input features, 331 after encoding and missingness indicators.
+
+\subsection{Feature Policy}
+
+Two policies are defined before the test set is touched: keep all eligible fields, or drop fields above 70\% training missingness. Numeric fields use median imputation with missingness indicators; categorical fields use mode imputation and one-hot encoding. No field exceeds the cutoff in the training split (on the full table the sparsest fields are 69.9\% missing), so the two policies coincide; all eligible fields were kept.
+
+\subsection{Models}
+
+The candidates are a prior-only dummy classifier, an L2 logistic regression (lbfgs solver, up to 5{,}000 iterations, convergence checked), and XGBoost~\cite{xgboost} with and without class weighting (\texttt{scale\_pos\_weight} equal to the training negative-to-positive ratio of 11.39). XGBoost uses histogram trees of depth 4, learning rate 0.035, 80\% row and column subsampling, up to 5{,}000 rounds and early stopping after 60 rounds without improvement in validation AP. Early stopping ended training at 1{,}368 rounds for the unweighted model and 942 for the class-weighted one (best iterations 1{,}307 and 881). A candidate that fails the logistic convergence check is excluded from selection. The eligible candidate with the highest validation AP is selected.
+
+\subsection{Cost Model}
+
+With $c_{FN}$ the cost of approving an applicant who later has payment difficulty and $c_{FP}$ the cost of sending a performing applicant to review, the expected cost per applicant at threshold $t$ is
+\begin{equation}
+C(t) = \frac{c_{FN}\, FN(t) + c_{FP}\, FP(t)}{N}.
+\end{equation}
+The headline policy uses $c_{FN}:c_{FP}=5:1$ and minimizes $C(t)$ over 199 thresholds from 0.01 to 0.99 on validation data. The 5:1 ratio is the ratio of two stated, illustrative assumptions: a 45\% loss given payment difficulty and a 9\% margin forgone on a performing loan. Review is therefore costed as if it ended in a decline: every flagged performing applicant forgoes the full margin, and every flagged payment-difficulty case avoids the full loss. A real reviewer would approve some applicants and miss some cases, and reviewer time is not included.
+
+\subsection{Integrity Assertions}
+
+The final notebook cell raises an error if any of the following fail: unique applicant identifiers and a complete target; pairwise-disjoint train, validation and test indices; no excluded field among the model inputs; dropped sparse fields absent when that policy is selected; an eligible selected model; outputs within $[0,1]$; a threshold within the search range; quartile counts summing to the test size; non-increasing approval as the false-negative cost rises; an unchanged row count after the bureau join; and consistent pricing inputs. Training-only fitting is enforced by code structure rather than by an assertion. All checks passed.
+
+\section{Results}
+\label{sec:results}
+
+\subsection{Descriptive Risk Gradients}
+
+Among income types, observed target rates are 9.6\% for working applicants ($n=158{,}774$), 7.5\% for commercial associates, 5.8\% for state servants and 5.4\% for pensioners. The external scores give a steep gradient (Fig.~\ref{fig:gradients}): the observed rate falls from 22.9\% in the lowest external-score decile to 2.0\% in the highest. The credit-to-income quintiles do not: the rate is 7.3\% in the lowest quintile, rises to 8.9\% in the middle one and returns to 7.3\% in the highest. All of these are associations, not causal effects.
+
+\begin{figure*}[htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{risk_gradients.png}
+\caption{Observed target rate by credit-to-income quintile (left) and external-score decile (right) over all 307{,}511 applications.}
+\label{fig:gradients}
+\end{figure*}
+
+\subsection{Model Comparison}
+
+\begin{table}[htbp]
+\caption{Validation Performance by Model}
+\label{tab:models}
+\centering
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrr}
+\toprule
+\textbf{Model} & \textbf{AUC} & \textbf{AP} & \textbf{Train AP} & \textbf{Brier} \\
+\midrule
+XGBoost, unweighted & \textbf{0.768} & \textbf{0.263} & 0.351 & 0.067 \\
+XGBoost, class-weighted & 0.765 & 0.258 & 0.307 & 0.185 \\
+Logistic regression & 0.751 & 0.235 & --- & 0.068 \\
+Prior-only baseline & 0.500 & 0.081 & --- & 0.074 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Unweighted XGBoost was selected on validation AP (Table~\ref{tab:models}), 0.005 ahead of the class-weighted model. Two caveats are recorded. First, the selected model's train-to-validation AP gap is 0.088, above the notebook's 0.05 flag; the class-weighted model's gap is 0.049. Boosted trees usually score higher on their own training rows, so the gap is reported as a descriptive diagnostic, not as an overfitting test; early stopping on validation AP is the overfitting control. Second, the class-weighted model's Brier score of 0.185 is almost three times that of the unweighted model, because class weighting shifts the output scale, so it would have been read as a risk score rather than a probability. The logistic baseline converged in 1{,}545 lbfgs iterations and was eligible for selection, but trails both XGBoost models on validation AP.
+
+\subsection{Held-Out Test Performance}
+
+On the untouched test set the selected model reached ROC-AUC 0.774, AP 0.262 and Brier score 0.067, against a positive prevalence of 0.081 (Brier 0.074 for the prior-only baseline on validation). The 95\% intervals from 1{,}000 bootstrap resamples of the test set are 0.767 to 0.780 for ROC-AUC, 0.249 to 0.274 for AP and 0.065 to 0.069 for the Brier score. The model and threshold are held fixed, so these intervals do not cover the uncertainty from retraining or from choosing the model. Fig.~\ref{fig:eval} shows the ROC, precision--recall and calibration diagnostics. Calibration by score decile follows the diagonal closely, so for this model the scores behave approximately as probabilities, although no calibration step was fitted.
+
+\begin{figure*}[htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{test_evaluation.png}
+\caption{Selected-model diagnostics on the untouched test set ($n=61{,}503$): ROC curve, precision--recall curve, and calibration by score decile.}
+\label{fig:eval}
+\end{figure*}
+
+\subsection{Policy Outcome}
+
+The cost-minimizing validation threshold was $t=0.149$. At this threshold the validation confusion matrix is 49{,}712 true negatives, 6{,}825 false positives, 2{,}748 false negatives and 2{,}217 true positives. Table~\ref{tab:policy} shows the same threshold applied once to the test set; cost is in scenario units ($c_{FN}=5$, $c_{FP}=1$).
+
+\begin{table}[htbp]
+\caption{Policy Outcomes at $t=0.149$, Cost Ratio 5:1}
+\label{tab:policy}
+\centering
+\begin{tabular}{lrr}
+\toprule
+\textbf{Quantity} & \textbf{Validation} & \textbf{Test} \\
+\midrule
+Approval rate & 85.3\% & 85.5\% \\
+Positives detected & 44.7\% & 44.4\% \\
+Precision among flagged & 24.5\% & 24.8\% \\
+Cost per applicant (units) & 0.334 & 0.333 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The test outcomes are close to the validation outcomes, so the chosen threshold transferred to new data without visible degradation. The approved portfolio's observed target rate on test is 5.2\%, against 8.1\% overall. The 95\% bootstrap intervals on test are 85.3\% to 85.8\% for approval, about 43\% to 46\% for detection and 23.9\% to 25.7\% for precision.
+
+\subsection{Sensitivity to the Cost Ratio}
+
+\begin{table}[htbp]
+\caption{Threshold Re-Optimized per Cost Ratio (Test Set)}
+\label{tab:sensitivity}
+\centering
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrr}
+\toprule
+\textbf{Ratio} & \textbf{Threshold} & \textbf{Approved} & \textbf{Detected} & \textbf{Precision} \\
+\midrule
+3:1 & 0.262 & 95.3\% & 20.6\% & 35.5\% \\
+5:1 & 0.149 & 85.5\% & 44.4\% & 24.8\% \\
+10:1 & 0.079 & 67.2\% & 70.3\% & 17.3\% \\
+15:1 & 0.059 & 56.4\% & 80.0\% & 14.8\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Each ratio was re-optimized on validation data and evaluated once on test data (Table~\ref{tab:sensitivity}, Fig.~\ref{fig:sensitivity}). Moving from 5:1 to 15:1 raises detection from 44.4\% to 80.0\% while approvals fall from 85.5\% to 56.4\% and precision among flagged applicants falls from 24.8\% to 14.8\%. Even at 3:1 the policy flags some applicants, unlike a weaker ranking where the cheapest policy would approve everyone.
+
+\begin{figure*}[htbp]
+\centering
+\includegraphics[width=0.8\textwidth]{cost_sensitivity.png}
+\caption{Policy sensitivity to the cost assumption on the test set: share of payment-difficulty cases detected and share of all applications sent to review (left) and the selected threshold (right) for each cost ratio.}
+\label{fig:sensitivity}
+\end{figure*}
+
+Under the stated pricing assumptions (median test credit 514{,}602; 45\% loss; 9\% margin), one false negative costs 231{,}571 and one false positive 46{,}314 currency units. The 5:1 review policy then costs 15{,}435 per applicant against 18{,}694 for approving everyone, a modelled saving of 3{,}259{,}154 per 1{,}000 applications. This figure depends entirely on the assumed loss and margin rates.
+
+\subsection{Risk Quartile Separation}
+
+\begin{table}[htbp]
+\caption{Test-Set Outcomes by Risk Quartile}
+\label{tab:quartiles}
+\centering
+\begin{tabular}{lrrr}
+\toprule
+\textbf{Quartile} & \textbf{n} & \textbf{Mean score} & \textbf{Observed rate} \\
+\midrule
+Lowest 25\% & 15{,}376 & 0.017 & 1.4\% \\
+25--50\% & 15{,}376 & 0.038 & 3.6\% \\
+50--75\% & 15{,}375 & 0.072 & 7.4\% \\
+Highest 25\% & 15{,}376 & 0.195 & \textbf{19.8\%} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The observed rate rises monotonically across the quartiles, from 1.4\% to 19.8\%, a ratio of about 14 (Table~\ref{tab:quartiles}), and the mean score in each quartile is close to its observed rate.
+
+\subsection{Model Drivers}
+
+Permutation importance was computed on original validation columns (5{,}000-row cap, three repeats), measuring the drop in AP when each column is shuffled. The external-score mean dominates (0.060), followed by the credit-to-annuity ratio (0.018), the bureau debt-to-credit ratio (0.012), the credit-to-goods ratio (0.011), the third external score (0.009) and employment years (0.007), as shown in Fig.~\ref{fig:drivers}. The external-score fields lead the list, consistent with the decile gradient above. Many of the smaller effects have standard deviations comparable to their means, so the ordering beyond the top few is not stable. Correlated fields can substitute for one another, so these are predictive associations, not causes.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{permutation_drivers.png}
+\caption{Original-column permutation importance for the selected model: mean decrease in validation average precision over three repeats.}
+\label{fig:drivers}
+\end{figure}
+
+\subsection{Subgroup Audit}
+
+On the test set, approval rates were 87.9\% for women and 80.9\% for men, with ROC-AUC 0.771 and 0.768; the observed target rates were 7.0\% and 10.2\%. Across age bands approval ranged from 98.8\% (65+, $n=1{,}603$) to 63.0\% (18--24, $n=2{,}426$), tracking observed rates of 3.5\% and 12.3\%, and ROC-AUC from 0.723 (18--24) to 0.779 (35--44). Across income types approval ranged from 94.5\% (pensioners) to 80.6\% (working applicants). Age and gender were excluded from the model inputs, yet approval differs sharply by both, because correlated features carry the same information. The average risk score tracks the observed rate in each group, but the youngest band is scored slightly high (0.144 against 0.123 observed). This is a descriptive screen, not a fairness assessment: whether such differences are acceptable is a legal and policy question that this analysis cannot answer.
+
+\section{Discussion}
+
+The decision layer deserves as much attention as the model layer. For the selected model, the cost ratio moves detection from 21\% to 80\% (5:1 to 15:1 alone: 44\% to 80\%, with approvals falling from 86\% to 56\%), while the candidate models differ by only 0.017 validation ROC-AUC. Cost sensitivity was run for the selected model only, so this does not show how the other candidates' policies would move.
+
+The results also show that the signal is concentrated. Shuffling the external-score mean costs far more AP than shuffling any other single column, while the credit-to-income ratio shows no monotonic gradient in this table.
+
+\subsection{Limitations}
+
+\begin{enumerate}
+\item \textbf{Narrow model margin.} The selected model beats the class-weighted model by only 0.005 validation AP. Its train-to-validation AP gap of 0.088 is a descriptive diagnostic, not an overfitting test.
+\item \textbf{No dedicated calibration step.} Scores appear well calibrated in this run, but this was not fitted or validated beyond one decile plot.
+\item \textbf{One validation partition does too much.} It carries the feature-policy check, early stopping, model selection, threshold tuning and permutation importance; repeated folds would show how much of the lift is selection noise. The bootstrap intervals for the test metrics do not capture this selection uncertainty.
+\item \textbf{Random split.} No out-of-time validation, so stability over time is unknown.
+\item \textbf{Assumed costs.} The loss and margin rates are illustrative, not audited lender figures, and the currency saving depends entirely on them and on costing review as a decline.
+\item \textbf{Two of seven tables.} Previous-application, installment, point-of-sale and credit-card history are not used.
+\item \textbf{Subgroup differences are unexplained.} Approval differs by age and gender although neither is a model input; the audit describes this and does not resolve it.
+\end{enumerate}
+
+\section{Conclusion}
+
+This project implements a credit-risk scoring pipeline whose key protections are explicit: training-only preprocessing, a once-used test set, ranking-appropriate metrics, a threshold derived from a stated cost model, a cost-ratio sensitivity analysis, and integrity assertions that stop the notebook on violation. On the real Home Credit data the selected model ranks applicants well enough to separate a 1.4\% risk quartile from a 19.8\% one, with test ROC-AUC 0.774. The next steps are repeated-fold model selection, an out-of-time split, a fitted calibration layer, and the remaining relational tables.
+
+\section{Project Repository}
+
+Source notebook, figures and this report: \url{https://github.com/malay-afk}
+
+\begin{thebibliography}{00}
+\bibitem{homecredit} Home Credit Group, ``Home Credit Default Risk,'' Kaggle Competition, 2018. [Online]. Available: \url{https://www.kaggle.com/c/home-credit-default-risk}
+\bibitem{sklearn} F. Pedregosa \textit{et al.}, ``Scikit-learn: Machine learning in Python,'' \textit{J. Mach. Learn. Res.}, vol. 12, pp. 2825--2830, 2011.
+\bibitem{xgboost} T. Chen and C. Guestrin, ``XGBoost: A scalable tree boosting system,'' in \textit{Proc. 22nd ACM SIGKDD Int. Conf. Knowledge Discovery and Data Mining}, 2016, pp. 785--794.
+\end{thebibliography}
+
+\end{document}

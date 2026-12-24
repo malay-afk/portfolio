@@ -1,0 +1,97 @@
+{
+  "python": "3.10.12",
+  "numpy": "2.2.6",
+  "pillow": "12.3.0",
+  "platform": "Linux",
+  "release": "6.8.0-138-generic",
+  "machine": "x86_64",
+  "processor": "x86_64",
+  "started_utc": "2026-11-04T01:25:59.971759+00:00",
+  "timing": "Serial shuffled order; perf_counter wall time; excludes image loading, metrics, and file writes",
+  "jobs": [
+    {
+      "image": "gradient",
+      "method": "studio",
+      "seed": 11
+    },
+    {
+      "image": "rings",
+      "method": "studio",
+      "seed": 11
+    },
+    {
+      "image": "gradient",
+      "method": "studio",
+      "seed": 47
+    },
+    {
+      "image": "rings",
+      "method": "studio",
+      "seed": 47
+    },
+    {
+      "image": "still_life",
+      "method": "studio",
+      "seed": 29
+    },
+    {
+      "image": "disk",
+      "method": "studio",
+      "seed": 29
+    },
+    {
+      "image": "checker",
+      "method": "studio",
+      "seed": 29
+    },
+    {
+      "image": "checker",
+      "method": "studio",
+      "seed": 11
+    },
+    {
+      "image": "disk",
+      "method": "studio",
+      "seed": 11
+    },
+    {
+      "image": "still_life",
+      "method": "studio",
+      "seed": 47
+    },
+    {
+      "image": "rings",
+      "method": "studio",
+      "seed": 29
+    },
+    {
+      "image": "still_life",
+      "method": "studio",
+      "seed": 11
+    },
+    {
+      "image": "checker",
+      "method": "studio",
+      "seed": 47
+    },
+    {
+      "image": "disk",
+      "method": "studio",
+      "seed": 47
+    },
+    {
+      "image": "gradient",
+      "method": "studio",
+      "seed": 29
+    }
+  ],
+  "core_sha256": {
+    "__init__.py": "89cebf9a4f117ff7b62dc72df730be90c22ec505f928358a104a66b41f12a04b",
+    "__main__.py": "3129adff95e0f38b87ab34cddfc27082c7892bcaec267ff5d40f160fdf55b44a",
+    "cli.py": "c883ce8a52673616d4c5ce0ef6365e1648f6e23b6f1941326aa4e86bcca73c0c",
+    "gp.py": "bb0d9e175671d864034419adbf3bb1bcd069a19a3c93fb754ecdcc1ee7cd2cdd",
+    "io.py": "2beb13c681032a5e141d4bb6ef3f5abc9220849e08f3c8c1f803d15557004495",
+    "metrics.py": "2ae072c51382f0e58c925ab672feb0ec9f15d1e60e89684b1ead481e4471efe4",
+    "tree.py": "f67a0fc8d9b7200c1f3f49328ef69606f39171671308e3478b8d1df95d65436a"
+  }
+}

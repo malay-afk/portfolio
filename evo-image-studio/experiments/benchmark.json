@@ -1,0 +1,10 @@
+{
+  "size": 48,
+  "population": 128,
+  "generations": 160,
+  "seeds": [11, 29, 47],
+  "images": ["gradient", "disk", "checker", "rings", "still_life"],
+  "methods": ["studio"],
+  "order_seed": 2026,
+  "studio": {"max_depth": 7, "max_nodes": 63, "patience": 0, "spatial_init": true}
+}

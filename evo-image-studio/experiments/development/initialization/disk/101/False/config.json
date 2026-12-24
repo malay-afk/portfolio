@@ -1,0 +1,13 @@
+{
+  "population": 96,
+  "generations": 100,
+  "seed": 101,
+  "max_depth": 7,
+  "max_nodes": 63,
+  "elitism": 3,
+  "crossover_rate": 0.8,
+  "mutation_rate": 0.4,
+  "parsimony": 2e-06,
+  "patience": 0,
+  "spatial_init": false
+}

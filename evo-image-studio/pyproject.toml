@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "evo-image-studio"
+version = "1.0.0"
+description = "Compact genetic programming for reproducible grayscale image reconstruction"
+authors = [{name = "Malay Patel"}]
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.24,<3", "Pillow>=10,<13"]
+license = {text = "MIT"}
+
+[project.optional-dependencies]
+experiments = ["matplotlib>=3.8,<4"]
+
+[project.scripts]
+evo-image = "evo_image_studio.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["evo_image_studio*"]

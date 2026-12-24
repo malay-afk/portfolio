@@ -1,0 +1,173 @@
+{
+  "schema_version": 1,
+  "kind": "studio-gp",
+  "tree": {
+    "op": "add",
+    "children": [
+      {
+        "op": "add",
+        "children": [
+          {
+            "op": "add",
+            "children": [
+              {
+                "op": "x"
+              },
+              {
+                "op": "x"
+              }
+            ]
+          },
+          {
+            "op": "add",
+            "children": [
+              {
+                "op": "max",
+                "children": [
+                  {
+                    "op": "x"
+                  },
+                  {
+                    "op": "add",
+                    "children": [
+                      {
+                        "op": "add",
+                        "children": [
+                          {
+                            "op": "x"
+                          },
+                          {
+                            "op": "y"
+                          }
+                        ]
+                      },
+                      {
+                        "op": "x"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "op": "add",
+                "children": [
+                  {
+                    "op": "y"
+                  },
+                  {
+                    "op": "add",
+                    "children": [
+                      {
+                        "op": "x"
+                      },
+                      {
+                        "op": "y"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "op": "add",
+        "children": [
+          {
+            "op": "add",
+            "children": [
+              {
+                "op": "add",
+                "children": [
+                  {
+                    "op": "x"
+                  },
+                  {
+                    "op": "y"
+                  }
+                ]
+              },
+              {
+                "op": "add",
+                "children": [
+                  {
+                    "op": "x"
+                  },
+                  {
+                    "op": "x"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "op": "add",
+            "children": [
+              {
+                "op": "add",
+                "children": [
+                  {
+                    "op": "add",
+                    "children": [
+                      {
+                        "op": "x"
+                      },
+                      {
+                        "op": "y"
+                      }
+                    ]
+                  },
+                  {
+                    "op": "add",
+                    "children": [
+                      {
+                        "op": "x"
+                      },
+                      {
+                        "op": "y"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "op": "min",
+                "children": [
+                  {
+                    "op": "add",
+                    "children": [
+                      {
+                        "op": "x"
+                      },
+                      {
+                        "op": "x"
+                      }
+                    ]
+                  },
+                  {
+                    "op": "add",
+                    "children": [
+                      {
+                        "op": "x"
+                      },
+                      {
+                        "op": "y"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "scale": 0.024135815136914634,
+  "offset": 0.4899254493464052,
+  "training_shape": [
+    48,
+    48
+  ]
+}
