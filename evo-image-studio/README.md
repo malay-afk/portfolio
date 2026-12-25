@@ -1,6 +1,6 @@
 # Evo Image Studio
 
-**Malay Patel** · Personal project · [github.com/malay-afk](https://github.com/malay-afk)
+**Malay Patel** · Personal project · [Live demo](https://malay-afk.github.io/portfolio/evo-image-studio/demo/) · [github.com/malay-afk](https://github.com/malay-afk)
 
 Genetic programming and image reconstruction.
 
@@ -52,9 +52,9 @@ If your installation exposes only `py`, use `py -3 -m venv .venv` for the second
 command. The remaining commands are unchanged. Choose a new `--out` name when
 repeating a run: existing output folders and images are protected from replacement.
 
-After cloning, open [demo/index.html](demo/index.html) directly in a browser for the
-included offline explorer (GitHub shows the HTML source rather than the page). Select any image and seed, drag the comparison slider,
-inspect metrics and expand the saved program. It displays completed runs; it
+Open the [live demo](https://malay-afk.github.io/portfolio/evo-image-studio/demo/) to explore the results,
+or, after cloning, open [demo/index.html](demo/index.html) directly in a browser to use it
+offline. Select any image and seed, drag the comparison slider, inspect metrics and expand the saved program. It displays completed runs; it
 does not start training. There is no server or external script dependency.
 
 ## How it works

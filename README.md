@@ -34,7 +34,7 @@ A leakage-safe pipeline that ranks loan applicants by payment-difficulty risk an
 
 ### Evo Image Studio
 
-*Personal project* · [Project README](evo-image-studio/) · [Report (PDF)](evo-image-studio/report/report.pdf)
+*Personal project* · [Live demo](https://malay-afk.github.io/portfolio/evo-image-studio/demo/) · [Project README](evo-image-studio/) · [Report (PDF)](evo-image-studio/report/report.pdf)
 
 A small Python package that evolves a compact expression tree to redraw a grayscale image from its coordinates, with a command-line tool, 40 tests and an offline results explorer.
 
